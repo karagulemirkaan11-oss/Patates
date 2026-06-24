@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patates AI 🥔</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffcc33, #ff6600);
+            color: #333;
+            text-align: center;
+        }
+        .chat-container {
+            max-width: 700px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .logo {
+            font-size: 80px;
+            margin: 10px;
+        }
+        h1 { margin: 5px; font-size: 2.8rem; }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            text-align: left;
+            border: 2px solid #8B4513;
+            border-radius: 20px;
+            background: #fff9e6;
+        }
+        .message {
+            margin: 12px 0;
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 80%;
+        }
+        .user { background: #ff6600; color: white; align-self: flex-end; margin-left: auto; }
+        .ai { background: #8B4513; color: white; }
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 3px solid #8B4513;
+            border-radius: 50px;
+            margin-top: 15px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 12px 30px;
+            background: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="logo">🥔</div>
+        <h1>Patates AI</h1>
+        <p>Dünyanın en patates yapay zekası ile sohbet et</p>
+        
+        <div class="messages" id="messages"></div>
+        
+        <input type="text" id="userInput" placeholder="Mesajını yaz... (Örn: Bugün ne yesem?)">
+        <button onclick="sendMessage()">Gönder 🥔</button>
+        
+        <small style="margin-top:10px;">Groq API Key ile çalışıyor (çok hızlı)</small>
+    </div>
+
+    <script>
+        const GROQ_API_KEY = "gsk_ buraya kendi api key'ini yapıştır"; // ← BURAYI DEĞİŞTİR!
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Yükleniyor göster
+            const loadingId = addMessage("Patates düşünüyor... 🥔", 'ai');
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${GROQ_API_KEY}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: [
+                            { role: "system", content: "Sen Patates adlı eğlenceli, patates sever, esprili bir Türk yapay zekasısın. Cevaplarını kısa, komik ve patates temalı tut." },
+                            { role: "user", content: message }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 300
+                    })
+                });
+
+                const data = await response.json();
+                const reply = data.choices[0].message.content;
+                
+                // Loading'i sil ve gerçek cevabı koy
+                document.getElementById(loadingId).remove();
+                addMessage(reply, 'ai');
+            } catch (e) {
+                document.getElementById(loadingId).remove();
+                addMessage("Patates uyudu galiba... Tekrar dene 🥔", 'ai');
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('messages');
+            const id = 'msg-' + Date.now();
+            const msgHTML = `
+                <div class="message \( {sender}" id=" \){id}">
+                    ${text}
+                </div>
+            `;
+            messagesDiv.innerHTML += msgHTML;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            return id;
+        }
+
+        // Enter tuşu ile gönderme
+        document.getElementById('userInput').addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
